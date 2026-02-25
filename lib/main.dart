@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'chat_screen.dart';
 import 'status_screen.dart';
 import 'calls_screen.dart';
+import 'widgets/chat_bubble.dart'; // Import the ChatBubble widget
 
 void main() {
   runApp(const MyApp());
@@ -49,10 +50,8 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   void initState() {
     super.initState();
-    // 3 Tabs
     _tabController = TabController(length: 3, vsync: this);
 
-    // Switch the button when the tab changes
     _tabController.addListener(() {
       setState(() {});
     });
@@ -75,7 +74,7 @@ class _HomeScreenState extends State<HomeScreen>
           IconButton(onPressed: () {}, icon: const Icon(Icons.more_vert)),
         ],
         bottom: TabBar(
-          controller: _tabController, // Controller
+          controller: _tabController,
           indicatorColor: Colors.white,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
@@ -88,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen>
       ),
 
       body: TabBarView(
-        controller: _tabController, // Body
+        controller: _tabController,
         children: const [
           ChatList(), // 0: Chats
           StatusScreen(), // 1: Status
@@ -96,21 +95,34 @@ class _HomeScreenState extends State<HomeScreen>
         ],
       ),
 
-      // The icon changes depending on the tab
+      // FAB updates dynamically depending on tab
       floatingActionButton: FloatingActionButton(
-        onPressed: () {},
+        onPressed: () {
+          if (_tabController.index == 0) {
+            // Chat tab → open new chat (or navigate to ChatScreen)
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ChatScreen()),
+            );
+          } else if (_tabController.index == 1) {
+            // Status tab → camera
+            print("Open Status Camera");
+          } else {
+            // Calls tab → new call
+            print("Add new Call");
+          }
+        },
         backgroundColor: const Color(0xFF25D366),
         child: Icon(
           _tabController.index == 0
-              ? Icons
-                    .message // Chat Tab - Message Icon
+              ? Icons.message
               : _tabController.index == 1
-              ? Icons
-                    .camera_alt // Status Tab - Camera Icon
-              : Icons.add_call, // Calls Tab - Call Icon
+              ? Icons.camera_alt
+              : Icons.add_call,
           color: Colors.white,
         ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }
